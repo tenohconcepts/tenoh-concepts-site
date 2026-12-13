@@ -43,8 +43,8 @@ var P={
 function ic(n,s,sw){s=s||20;return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(sw||1.75)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+P[n]+'</svg>'}
 function E(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 
-var DOMS=['Informatique','Systèmes et réseaux','Gestion financière','Communication','Commerce et marketing'];
-var DICO=['monitor','network','calc','mega','trend'];
+var DOMS=['Informatique','Systèmes et réseaux','Gestion financière','Communication','Commerce et marketing','Langues','Études islamiques et Coran'];
+var DICO=['monitor','network','calc','mega','trend','globe','award'];
 var CATS=['Ordinateurs','Téléphones et tablettes','Accessoires','Consommables','Réseau','Logiciels','Pièces détachées'];
 var CICO=['laptop','mobile','kb','printer','wifi','disc','cpu'];
 var DISPO=['Disponible','Sur commande','Indisponible','À confirmer'];
@@ -57,7 +57,7 @@ var HP='<input class="sr" name="website" tabindex="-1" autocomplete="off" aria-h
 var adminIn=false,menuOpen=false,FQ={q:"",doms:[],duree:"",cert:false},BQ={q:"",cat:""};
 
 function wa(t){return "https://wa.me/"+S.settings.whatsapp+"?text="+encodeURIComponent(t)}
-function dcat(d){return /semaine/.test(d)?"court":(/^1 mois/.test(d)?"un":"long")}
+function dcat(d){d=String(d||"");if(!d||/définir/i.test(d))return "";return /semaine/.test(d)?"court":(/^1 mois/.test(d)?"un":"long")}
 function domIdx(d){var i=DOMS.indexOf(d);return i<0?0:i}
 function today(){return new Date().toLocaleDateString("fr-FR")}
 function nid(k){S.seq[k]=(S.seq[k]||100)+1;return S.seq[k]}
@@ -88,11 +88,11 @@ function pgHome(){
  '<div class="facts"><div><b>Formations courtes</b>pratiques et certifiantes</div><div><b>Prix accessibles</b>à toutes les couches sociales</div><div><b>Entreprise enregistrée</b>RCCM et NIF</div></div></div>'+
  '<div class="shot"><img src="'+IMG.S1+'" alt="Apprenants et formateur dans la salle de formation de Tenoh Concepts"><span class="cap">La salle de formation</span></div></div></section>'+
  '<section class="sec" style="padding-top:24px"><div class="wrap"><div class="eyebrow">Nos activités</div><h2 class="t">Se former, se faire accompagner, s’équiper.</h2><p class="lead">Un seul endroit à Conakry pour apprendre le numérique, faire réaliser vos projets et acheter votre matériel.</p><div class="g3">'+
- '<div class="card"><div class="ico">'+ic("cap",26)+'</div><h3>Formation professionnelle</h3><p>Informatique, systèmes et réseaux, gestion financière, communication, commerce et marketing.</p><a class="lk" href="#formations">Voir les formations '+ic("arrow",16)+'</a></div>'+
+ '<div class="card"><div class="ico">'+ic("cap",26)+'</div><h3>Formation professionnelle</h3><p>Informatique, systèmes et réseaux, gestion financière, communication, commerce et marketing, langues, études islamiques et Coran.</p><a class="lk" href="#formations">Voir les formations '+ic("arrow",16)+'</a></div>'+
  '<div class="card"><div class="ico">'+ic("monitor",26)+'</div><h3>Services numériques</h3><p>Développement informatique, services Internet et réseaux, design graphique et multimédia, démarches administratives.</p><a class="lk" href="#services">Découvrir les services '+ic("arrow",16)+'</a></div>'+
  '<div class="card"><div class="ico">'+ic("bag",26)+'</div><h3>Commerce général</h3><p>Matériels et consommables informatiques, logiciels, pièces détachées et maintenance.</p><a class="lk" href="#boutique">Aller à la boutique '+ic("arrow",16)+'</a></div></div></div></section>'+
  (ann.length?'<section class="sec" style="padding:0 0 40px"><div class="wrap"><div class="eyebrow">Annonces</div>'+ann.map(function(a){return '<div class="ann"><div class="ico">'+ic("mega",22)+'</div><div><b>'+E(a.titre)+'</b><span>'+E(a.texte)+'</span></div></div>'}).join("")+'</div></section>':'')+
- '<section class="sec" style="padding-top:20px"><div class="wrap"><div class="eyebrow">Domaines de formation</div><h2 class="t">Choisissez votre domaine.</h2><p class="lead">Chaque formation a sa fiche : programme, durée, horaires, prix et certificat.</p><div class="g5">'+
+ '<section class="sec" style="padding-top:20px"><div class="wrap"><div class="eyebrow">Domaines de formation</div><h2 class="t">Choisissez votre domaine.</h2><p class="lead">Chaque formation a sa fiche : programme, durée, horaires, prix et certificat.</p><div class="g4">'+
  DOMS.map(function(d,i){var n=vis.filter(function(f){return f.domaine===d}).length;return '<button class="dom" data-act="dom" data-d="'+i+'"><div class="ico">'+ic(DICO[i],22)+'</div><h3>'+E(d)+'</h3><span>'+n+' formation'+(n>1?'s':'')+'</span></button>'}).join("")+'</div></div></section>'+
  '<section class="sec"><div class="wrap dg"><div class="ph"><img src="'+IMG.DIR+'" alt="Saidou Mohamed Kanté, Directeur Général"><div class="nm"><b>Saidou Mohamed Kanté</b><span>Directeur Général</span></div></div><div><div class="qi">'+ic("quote",24)+'</div><p class="big">Le numérique ne doit pas être réservé à quelques-uns.</p><p>Chez Tenoh Concepts, on apprend en pratiquant, avec des formations courtes, concrètes et accessibles.</p><a class="btn o" href="#apropos">Lire le mot du directeur</a></div></div></section>'+
  '<section class="band"><div class="wrap"><div class="eyebrow">Pourquoi Tenoh Concepts</div><h2 class="t">Des services rapides, personnalisés et de qualité.</h2><div class="g4" style="margin-top:30px">'+atouts()+'</div></div></section>'+ctaBand();

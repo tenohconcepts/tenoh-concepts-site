@@ -42,6 +42,7 @@ var P={
 };
 function ic(n,s,sw){s=s||20;return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(sw||1.75)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+P[n]+'</svg>'}
 function E(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function L(s){return E(s).replace(/(https?:\/\/|www\.)[^\s<]+/g,function(u){var t='';while(/[.,;:!?)»]$/.test(u)&&!/\([^)]*\)$/.test(u)){t=u.slice(-1)+t;u=u.slice(0,-1)}var h=/^www\./.test(u)?'https://'+u:u;var lab=u.length>48?u.replace(/^https?:\/\//,'').slice(0,40)+'…':u;return '<a class="lk" href="'+h+'" target="_blank" rel="noopener">'+lab+'</a>'+t})}
 
 var DOMS=['Informatique','Systèmes et réseaux','Gestion financière','Communication','Commerce et marketing','Langues','Études islamiques et Coran'];
 var DICO=['monitor','network','calc','mega','trend','globe','award'];
@@ -91,7 +92,7 @@ function pgHome(){
  '<div class="card"><div class="ico">'+ic("cap",26)+'</div><h3>Formation professionnelle</h3><p>Informatique, systèmes et réseaux, gestion financière, communication, commerce et marketing, langues, études islamiques et Coran.</p><a class="lk" href="#formations">Voir les formations '+ic("arrow",16)+'</a></div>'+
  '<div class="card"><div class="ico">'+ic("monitor",26)+'</div><h3>Services numériques</h3><p>Développement informatique, services Internet et réseaux, design graphique et multimédia, démarches administratives.</p><a class="lk" href="#services">Découvrir les services '+ic("arrow",16)+'</a></div>'+
  '<div class="card"><div class="ico">'+ic("bag",26)+'</div><h3>Commerce général</h3><p>Matériels et consommables informatiques, logiciels, pièces détachées et maintenance.</p><a class="lk" href="#boutique">Aller à la boutique '+ic("arrow",16)+'</a></div></div></div></section>'+
- (ann.length?'<section class="sec" style="padding:0 0 40px"><div class="wrap"><div class="eyebrow">Annonces</div>'+ann.map(function(a){return '<div class="ann">'+(/^https:\/\//.test(a.image_url||"")?'<a class="annl" href="'+E(a.image_url)+'" target="_blank" rel="noopener"><img class="annimg" src="'+E(a.image_url)+'" alt="'+E(a.titre)+'" loading="lazy"></a>':'<div class="ico">'+ic("mega",22)+'</div>')+'<div><b>'+E(a.titre)+'</b><span>'+E(a.texte)+'</span></div></div>'}).join("")+'</div></section>':'')+
+ (ann.length?'<section class="sec" style="padding:0 0 40px"><div class="wrap"><div class="eyebrow">Annonces</div>'+ann.map(function(a){return '<div class="ann">'+(/^https:\/\//.test(a.image_url||"")?'<a class="annl" href="'+E(a.image_url)+'" target="_blank" rel="noopener"><img class="annimg" src="'+E(a.image_url)+'" alt="'+E(a.titre)+'" loading="lazy"></a>':'<div class="ico">'+ic("mega",22)+'</div>')+'<div class="annt"><b>'+E(a.titre)+'</b><span>'+L(a.texte)+'</span></div></div>'}).join("")+'</div></section>':'')+
  '<section class="sec" style="padding-top:20px"><div class="wrap"><div class="eyebrow">Domaines de formation</div><h2 class="t">Choisissez votre domaine.</h2><p class="lead">Chaque formation a sa fiche : programme, durée, horaires, prix et certificat.</p><div class="g4">'+
  DOMS.map(function(d,i){var n=vis.filter(function(f){return f.domaine===d}).length;return '<button class="dom" data-act="dom" data-d="'+i+'"><div class="ico">'+ic(DICO[i],22)+'</div><h3>'+E(d)+'</h3><span>'+n+' formation'+(n>1?'s':'')+'</span></button>'}).join("")+'</div></div></section>'+
  '<section class="sec"><div class="wrap dg"><div class="ph"><img src="'+IMG.DIR+'" alt="Saidou Mohamed Kanté, Directeur Général"><div class="nm"><b>Saidou Mohamed Kanté</b><span>Directeur Général</span></div></div><div><div class="qi">'+ic("quote",24)+'</div><p class="big">Le numérique ne doit pas être réservé à quelques-uns.</p><p>Chez Tenoh Concepts, on apprend en pratiquant, avec des formations courtes, concrètes et accessibles.</p><a class="btn o" href="#apropos">Lire le mot du directeur</a></div></div></section>'+
@@ -252,6 +253,13 @@ function pFormModal(id){
  '<label class="f" for="pr-photo">Photo du produit</label><input class="in" type="file" id="pr-photo" name="pr-photo" accept="image/*">'+(p.photo_url?'<img class="thumb" src="'+E(p.photo_url)+'" alt="Photo actuelle"><label class="chk" style="margin-top:10px"><input type="checkbox" name="pr-rm" id="pr-rm">Retirer la photo actuelle</label>':'')+
  '<div class="bt"><button class="btn p" type="submit">Enregistrer</button><button class="btn o" type="button" data-act="close">Annuler</button></div></form>');
 }
+function aFormModal(id){
+ var a=S.annonces.filter(function(x){return x.id===id})[0];if(!a)return;
+ modal('<h3>Modifier l’annonce</h3><form data-form="asave" data-id="'+a.id+'">'+field("Titre","ae-titre",a.titre,{req:1})+
+ '<label class="f" for="ae-texte">Texte</label><textarea class="in" id="ae-texte" name="ae-texte" required>'+E(a.texte)+'</textarea><p class="hint">Pour un lien, collez simplement l’adresse (https://… ou www.…) : elle deviendra cliquable.</p>'+
+ '<label class="f" for="ae-img">'+(a.image_url?"Changer l’image":"Ajouter une image")+'</label><input class="in" type="file" id="ae-img" name="ae-img" accept="image/*">'+(a.image_url?'<img class="thumb" src="'+E(a.image_url)+'" alt="Image actuelle"><label class="chk" style="margin-top:10px"><input type="checkbox" name="ae-rm" id="ae-rm">Retirer l’image actuelle</label>':'')+
+ '<div class="bt"><button class="btn p" type="submit">Enregistrer</button><button class="btn o" type="button" data-act="close">Annuler</button></div></form>');
+}
 function aDem(){
  return '<h1>Demandes d’inscription</h1><p class="sub">Appelez ou écrivez à la personne, puis changez le statut.</p><div class="pn"><div class="tw"><table class="t"><tr><th>Nom</th><th>Téléphone</th><th>Formation</th><th>Date</th><th>Statut</th></tr>'+(S.demandes.length?S.demandes.map(function(d){return '<tr><td><b>'+E(d.nom)+'</b>'+(d.message?'<br><span style="color:var(--muted);font-size:13px">'+E(d.message)+'</span>':'')+'</td><td style="white-space:nowrap">'+E(d.tel)+' <a class="ib" target="_blank" rel="noopener" href="'+waTo(d.tel,"Bonjour "+d.nom+", ici Tenoh Concepts, à propos de votre demande : "+(d.formation||""))+'" aria-label="Écrire sur WhatsApp">'+ic("chat",16)+'</a></td><td>'+E(d.formation)+'</td><td>'+fdate(d.created_at)+'</td><td><select class="sel" data-act="dstat" data-id="'+d.id+'" aria-label="Statut">'+STAT.map(function(s){return '<option'+(s===d.statut?' selected':'')+'>'+s+'</option>'}).join("")+'</select></td></tr>'}).join(""):'<tr><td colspan="5" style="color:var(--muted)">Aucune demande pour le moment.</td></tr>')+'</table></div></div>';
 }
@@ -259,8 +267,8 @@ function aMsg(){
  return '<h1>Messages et devis</h1><p class="sub">Messages du formulaire de contact et demandes de devis.</p><div class="pn">'+(S.messages.length?S.messages.map(function(m){return '<div class="msg"><b>'+E(m.nom)+'</b> · '+E(m.tel)+' · <span class="st">'+E(m.sujet)+'</span><p>'+E(m.texte)+'</p><span style="font-size:12.5px;color:var(--muted)">'+fdate(m.created_at)+'</span> <a class="btn o sm" style="margin-left:10px" target="_blank" rel="noopener" href="'+waTo(m.tel,"Bonjour "+m.nom+", ici Tenoh Concepts, nous répondons à votre message.")+'">'+ic("chat",16)+'WhatsApp</a> <button class="btn o sm" data-act="mtog" data-id="'+m.id+'">'+(m.traite?"Marquer à traiter":"Marquer comme traité")+'</button></div>'}).join(""):'<p style="color:var(--muted)">Aucun message pour le moment.</p>')+'</div>';
 }
 function aAnn(){
- return '<h1>Annonces</h1><p class="sub">Elles s\'affichent sur la page d\'accueil.</p><div class="pn"><h3>Nouvelle annonce</h3><form data-form="ann">'+field("Titre","a-titre","",{req:1})+'<label class="f" for="a-texte">Texte</label><textarea class="in" id="a-texte" name="a-texte" required></textarea><label class="f" for="a-img">Image (facultatif)</label><input class="in" type="file" id="a-img" name="a-img" accept="image/*"><div class="bt"><button class="btn p" type="submit">Publier</button></div></form></div>'+
- '<div class="pn"><h3>Annonces publiées</h3>'+(S.annonces.length?S.annonces.map(function(a){return '<div class="msg"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><b>'+E(a.titre)+'</b><span style="white-space:nowrap">'+tog(a.visible,"atog",a.id)+' <button class="ib dg2" data-act="adel" data-id="'+a.id+'" aria-label="Supprimer">'+ic("trash",16)+'</button></span></div>'+(/^https:\/\//.test(a.image_url||"")?'<img class="thumb" src="'+E(a.image_url)+'" alt="">':'')+'<p>'+E(a.texte)+'</p></div>'}).join(""):'<p style="color:var(--muted)">Aucune annonce.</p>')+'</div>';
+ return '<h1>Annonces</h1><p class="sub">Elles s\'affichent sur la page d\'accueil.</p><div class="pn"><h3>Nouvelle annonce</h3><form data-form="ann">'+field("Titre","a-titre","",{req:1})+'<label class="f" for="a-texte">Texte</label><textarea class="in" id="a-texte" name="a-texte" required></textarea><p class="hint">Pour un lien, collez simplement l’adresse (https://… ou www.…) : elle deviendra cliquable.</p><label class="f" for="a-img">Image (facultatif)</label><input class="in" type="file" id="a-img" name="a-img" accept="image/*"><div class="bt"><button class="btn p" type="submit">Publier</button></div></form></div>'+
+ '<div class="pn"><h3>Annonces publiées</h3>'+(S.annonces.length?S.annonces.map(function(a){return '<div class="msg"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><b>'+E(a.titre)+'</b><span style="white-space:nowrap">'+tog(a.visible,"atog",a.id)+' <button class="ib" data-act="aedit" data-id="'+a.id+'" aria-label="Modifier">'+ic("edit",16)+'</button> <button class="ib dg2" data-act="adel" data-id="'+a.id+'" aria-label="Supprimer">'+ic("trash",16)+'</button></span></div>'+(/^https:\/\//.test(a.image_url||"")?'<img class="thumb" src="'+E(a.image_url)+'" alt="">':'')+'<p class="annt2">'+L(a.texte)+'</p></div>'}).join(""):'<p style="color:var(--muted)">Aucune annonce.</p>')+'</div>';
 }
 function aPar(){
  var s=S.settings;
@@ -361,6 +369,7 @@ document.addEventListener("click",async function(e){
  if(a==="pdel2"){if(await run(sb.from("produits").delete().eq("id",id))){closeModal();render()}return}
  if(a==="mtog"){var m=find(S.messages,id);if(await run(sb.from("messages").update({traite:!m.traite}).eq("id",id)))render();return}
  if(a==="atog"){var an=find(S.annonces,id);if(await run(sb.from("annonces").update({visible:!an.visible}).eq("id",id)))render();return}
+ if(a==="aedit"){aFormModal(id);return}
  if(a==="adel"){if(await run(sb.from("annonces").delete().eq("id",id)))render();return}
 });
 document.addEventListener("change",async function(e){
@@ -411,6 +420,10 @@ document.addEventListener("submit",async function(e){
    else if(e.target.elements["pr-rm"]&&e.target.elements["pr-rm"].checked)po.photo_url=null;
    var ok3=await run(pid?sb.from("produits").update(po).eq("id",pid):sb.from("produits").insert(po));
    if(ok3){closeModal();render()}return}
+  if(f==="asave"){var aid=parseInt(e.target.getAttribute("data-id"),10),eo={titre:g("ae-titre"),texte:g("ae-texte")},ef=e.target.elements["ae-img"]&&e.target.elements["ae-img"].files[0];
+   if(ef){if(btn)btn.textContent="Envoi de l’image…";eo.image_url=await uploadPhoto(ef,"annonces")}
+   else if(e.target.elements["ae-rm"]&&e.target.elements["ae-rm"].checked)eo.image_url=null;
+   if(await run(sb.from("annonces").update(eo).eq("id",aid))){closeModal();render()}return}
   if(f==="ann"){var ao={titre:g("a-titre"),texte:g("a-texte"),visible:true},af=e.target.elements["a-img"]&&e.target.elements["a-img"].files[0];
    if(af){if(btn)btn.textContent="Envoi de l’image…";ao.image_url=await uploadPhoto(af,"annonces")}
    if(await run(sb.from("annonces").insert(ao)))render();return}

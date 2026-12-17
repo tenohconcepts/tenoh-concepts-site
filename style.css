@@ -173,3 +173,6 @@ footer.ft .lgl{border-top:1px solid #1f2b5c;margin-top:34px;padding-top:18px;dis
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1F2A44;color:#fff;padding:12px 18px;border-radius:12px;z-index:90;max-width:90vw;font-size:14px;display:none}
 button[disabled]{opacity:.6;cursor:wait}
 .sr{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+
+.ann .annt{min-width:0;flex:1}.ann .annt b,.ann .annt span{overflow-wrap:anywhere;word-break:break-word}.ann .annt span{display:block;white-space:pre-line}.annt2{white-space:pre-line;overflow-wrap:anywhere;word-break:break-word}a.lk{color:#0070C0;text-decoration:underline;font-weight:500;overflow-wrap:anywhere}:root[data-theme="dark"] a.lk{color:#7FB3FF}.hint{font-size:13px;color:var(--muted);margin:6px 0 0}.ann{min-width:0;max-width:100%}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) a.lk{color:#7FB3FF}}

@@ -42,6 +42,17 @@ var P={
 };
 function ic(n,s,sw){s=s||20;return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(sw||1.75)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+P[n]+'</svg>'}
 function E(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var OKU=function(u){return /^https:\/\//.test(u||"")};
+function ytId(u){var m=/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/.exec(u||"");return m?m[1]:null}
+function isVidFile(u){return /\.(mp4|webm|mov|m4v)(\?|$)/i.test(u||"")||/\/storage\/v1\/object\/public\/photos\/videos\//.test(u||"")}
+function mediaHTML(m,cls){var u=m.url||"";if(!OKU(u))return "";
+ if(m.type==="video"){var y=ytId(u);
+  if(y)return '<div class="vid '+(cls||"")+'"><iframe src="https://www.youtube-nocookie.com/embed/'+y+'" title="'+E(m.titre||"Vidéo")+'" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>';
+  if(isVidFile(u))return '<div class="vid '+(cls||"")+'"><video controls playsinline preload="metadata" src="'+E(u)+'"></video></div>';
+  return '<a class="btn o vlink" target="_blank" rel="noopener" href="'+E(u)+'">'+ic("arrow",18)+'Voir la vidéo</a>'}
+ return '<img class="'+(cls||"")+'" src="'+E(u)+'" alt="'+E(m.titre||"")+'" loading="lazy">'}
+function salles(){return S.medias.filter(function(m){return m.emplacement==="salle"&&m.visible&&OKU(m.url)}).sort(function(a,b){return a.ordre-b.ordre||a.id-b.id})}
+function pubs(){return S.medias.filter(function(m){return m.emplacement==="pub"&&m.visible&&OKU(m.url)}).sort(function(a,b){return a.ordre-b.ordre||b.id-a.id})}
 function L(s){return E(s).replace(/(https?:\/\/|www\.)[^\s<]+/g,function(u){var t='';while(/[.,;:!?)»]$/.test(u)&&!/\([^)]*\)$/.test(u)){t=u.slice(-1)+t;u=u.slice(0,-1)}var h=/^www\./.test(u)?'https://'+u:u;var lab=u.length>48?u.replace(/^https?:\/\//,'').slice(0,40)+'…':u;return '<a class="lk" href="'+h+'" target="_blank" rel="noopener">'+lab+'</a>'+t})}
 
 var DOMS=['Informatique','Systèmes et réseaux','Gestion financière','Communication','Commerce et marketing','Langues','Études islamiques et Coran'];
@@ -53,7 +64,7 @@ var STAT=['Nouvelle','Contactée','Inscrite'];
 
 
 var sb=createClient(CONFIG.url,CONFIG.key);
-var S={formations:[],produits:[],annonces:[],demandes:[],messages:[],settings:{whatsapp:"224625687115",tel1:"+224 625 68 71 15",tel2:"+224 669 69 40 98",email:"tenohtv22@gmail.com",adresse:"Sanoyah textile, Corniche Général Baldé, Conakry",horaires:"À définir"}};
+var S={formations:[],produits:[],annonces:[],medias:[],demandes:[],messages:[],settings:{whatsapp:"224625687115",tel1:"+224 625 68 71 15",tel2:"+224 669 69 40 98",email:"tenohtv22@gmail.com",adresse:"Sanoyah textile, Corniche Général Baldé, Conakry",horaires:"À définir"}};
 var HP='<input class="sr" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">';
 var adminIn=false,menuOpen=false,FQ={q:"",doms:[],duree:"",cert:false},BQ={q:"",cat:""};
 
@@ -87,11 +98,12 @@ function pgHome(){
  return '<section class="hero"><div class="wrap g"><div><div class="eyebrow">Formation professionnelle · Services numériques · Commerce général</div><h1>Le numérique à la portée de tous.</h1><p class="sub">Formations pratiques, services numériques et matériel informatique : tout pour réussir à l’ère digitale.</p>'+
  '<div class="cta"><a class="btn p" href="#formations">S\'inscrire à une formation '+ic("arrow",18)+'</a><a class="btn o" href="#boutique">Voir la boutique</a></div>'+
  '<div class="facts"><div><b>Formations courtes</b>pratiques et certifiantes</div><div><b>Prix accessibles</b>à toutes les couches sociales</div><div><b>Entreprise enregistrée</b>RCCM et NIF</div></div></div>'+
- '<div class="shot"><img src="'+IMG.S1+'" alt="Apprenants et formateur dans la salle de formation de Tenoh Concepts"><span class="cap">La salle de formation</span></div></div></section>'+
+ (function(){var h=salles()[0];return '<div class="shot"><img src="'+(h?E(h.url):IMG.S1)+'" alt="Salle de formation de Tenoh Concepts"><span class="cap">'+(h&&h.titre?E(h.titre):"La salle de formation")+'</span></div>'})()+'</div></section>'+
  '<section class="sec" style="padding-top:24px"><div class="wrap"><div class="eyebrow">Nos activités</div><h2 class="t">Se former, se faire accompagner, s’équiper.</h2><p class="lead">Un seul endroit à Conakry pour apprendre le numérique, faire réaliser vos projets et acheter votre matériel.</p><div class="g3">'+
  '<div class="card"><div class="ico">'+ic("cap",26)+'</div><h3>Formation professionnelle</h3><p>Informatique, systèmes et réseaux, gestion financière, communication, commerce et marketing, langues, études islamiques et Coran.</p><a class="lk" href="#formations">Voir les formations '+ic("arrow",16)+'</a></div>'+
  '<div class="card"><div class="ico">'+ic("monitor",26)+'</div><h3>Services numériques</h3><p>Développement informatique, services Internet et réseaux, design graphique et multimédia, démarches administratives.</p><a class="lk" href="#services">Découvrir les services '+ic("arrow",16)+'</a></div>'+
  '<div class="card"><div class="ico">'+ic("bag",26)+'</div><h3>Commerce général</h3><p>Matériels et consommables informatiques, logiciels, pièces détachées et maintenance.</p><a class="lk" href="#boutique">Aller à la boutique '+ic("arrow",16)+'</a></div></div></div></section>'+
+ (function(){var P=pubs();return P.length?'<section class="sec" style="padding:0 0 40px"><div class="wrap"><div class="eyebrow">À la une</div><div class="pubs">'+P.map(function(m){return '<figure class="pub">'+mediaHTML(m,"pm")+(m.titre?'<figcaption>'+L(m.titre)+'</figcaption>':'')+'</figure>'}).join("")+'</div></div></section>':''})()+
  (ann.length?'<section class="sec" style="padding:0 0 40px"><div class="wrap"><div class="eyebrow">Annonces</div>'+ann.map(function(a){return '<div class="ann">'+(/^https:\/\//.test(a.image_url||"")?'<a class="annl" href="'+E(a.image_url)+'" target="_blank" rel="noopener"><img class="annimg" src="'+E(a.image_url)+'" alt="'+E(a.titre)+'" loading="lazy"></a>':'<div class="ico">'+ic("mega",22)+'</div>')+'<div class="annt"><b>'+E(a.titre)+'</b><span>'+L(a.texte)+'</span></div></div>'}).join("")+'</div></section>':'')+
  '<section class="sec" style="padding-top:20px"><div class="wrap"><div class="eyebrow">Domaines de formation</div><h2 class="t">Choisissez votre domaine.</h2><p class="lead">Chaque formation a sa fiche : programme, durée, horaires, prix et certificat.</p><div class="g4">'+
  DOMS.map(function(d,i){var n=vis.filter(function(f){return f.domaine===d}).length;return '<button class="dom" data-act="dom" data-d="'+i+'"><div class="ico">'+ic(DICO[i],22)+'</div><h3>'+E(d)+'</h3><span>'+n+' formation'+(n>1?'s':'')+'</span></button>'}).join("")+'</div></div></section>'+
@@ -111,7 +123,7 @@ function fCards(){
  var h='<div class="bar"><span><b>'+L.length+' formation'+(L.length>1?'s':'')+'</b> trouvée'+(L.length>1?'s':'')+'</span></div>';
  if(!L.length)return h+'<div class="empty"><b style="color:var(--head)">Aucune formation ne correspond.</b><p>Essayez d’autres mots ou retirez un filtre, ou écrivez-nous sur WhatsApp.</p></div>';
  return h+L.map(function(f){var i=domIdx(f.domaine);
-  return '<article class="fc"><div><div class="tags"><span class="tag d'+i+'">'+E(f.domaine)+'</span>'+(f.certificat?'<span class="tag c">'+ic("award",13)+'Certifiante</span>':'')+'</div><h3><a href="#formation-'+f.id+'">'+E(f.titre)+'</a></h3>'+
+  return '<article class="fc">'+(OKU(f.image_url)?'<a class="fimg" href="#formation-'+f.id+'"><img src="'+E(f.image_url)+'" alt="'+E(f.titre)+'" loading="lazy"></a>':'')+'<div class="fcm"><div class="tags"><span class="tag d'+i+'">'+E(f.domaine)+'</span>'+(f.certificat?'<span class="tag c">'+ic("award",13)+'Certifiante</span>':'')+'</div><h3><a href="#formation-'+f.id+'">'+E(f.titre)+'</a></h3>'+
   '<div class="meta"><span>'+ic("clock",16)+E(f.duree)+'</span><span>'+ic("users",16)+E(f.pub)+'</span><span>'+ic("cal",16)+'Session : '+E(f.debut)+'</span></div></div>'+
   '<div class="side"><div class="pr"><small>Tarif</small><b>'+E(f.prix)+'</b></div><button class="btn p" data-act="preinscrire" data-id="'+f.id+'">Se pré-inscrire</button></div></article>'}).join("");
 }
@@ -131,7 +143,7 @@ function pgFormation(id){
  var i=domIdx(f.domaine),prog=String(f.programme||"").split(";").map(function(x){return x.trim()}).filter(Boolean);
  var sim=S.formations.filter(function(x){return x.visible&&x.domaine===f.domaine&&x.id!==f.id}).slice(0,3);
  return '<div class="ban" style="padding-bottom:40px"><div class="wrap"><div class="bc"><a href="#accueil">Accueil</a> / <a href="#formations">Formations</a> / '+E(f.domaine)+'</div><h1>'+E(f.titre)+'</h1></div></div>'+
- '<div class="wrap det"><div><div class="tags"><span class="tag d'+i+'">'+E(f.domaine)+'</span>'+(f.certificat?'<span class="tag c">'+ic("award",13)+'Certifiante</span>':'')+'</div>'+
+ '<div class="wrap det"><div>'+(OKU(f.image_url)?'<img class="fdimg" src="'+E(f.image_url)+'" alt="'+E(f.titre)+'">':'')+'<div class="tags"><span class="tag d'+i+'">'+E(f.domaine)+'</span>'+(f.certificat?'<span class="tag c">'+ic("award",13)+'Certifiante</span>':'')+'</div>'+
  '<h3 style="margin-top:6px">Objectifs</h3><p>'+E(f.objectifs)+'</p><h3>Programme</h3><ul>'+prog.map(function(p){return '<li>'+E(p)+'</li>'}).join("")+'</ul><h3>Public visé</h3><p>'+E(f.pub)+'</p><h3>Conditions d’inscription</h3><p>'+E(f.conditions)+'</p>'+
  (sim.length?'<h3>Dans le même domaine</h3><div class="chips">'+sim.map(function(s){return '<a class="chip" href="#formation-'+s.id+'">'+E(s.titre)+'</a>'}).join("")+'</div>':'')+'</div>'+
  '<aside><div class="kv"><div><span>Durée</span><b>'+E(f.duree)+'</b></div><div><span>Horaires</span><b>'+E(f.horaires)+'</b></div><div><span>Début</span><b>'+E(f.debut)+'</b></div><div><span>Tarif</span><b>'+E(f.prix)+'</b></div><div><span>Attestation</span><b>'+(f.certificat?'Oui':'Non')+'</b></div>'+
@@ -167,7 +179,7 @@ function pgApropos(){
  '<p>Mon parcours en génie logiciel, en comptabilité et en gestion, comme formateur et comme enseignant, m’a appris une chose : on apprend mieux en pratiquant. Nos formations sont donc courtes, concrètes et centrées sur ce que vous utiliserez vraiment au travail.</p>'+
  '<p>Au-delà de la formation, nous vous accompagnons dans vos projets : services numériques, matériel informatique, maintenance. Un seul lieu, une équipe disponible, des services rapides, fiables et professionnels, à des prix accessibles.</p>'+
  '<p>Passez nous voir ou écrivez-nous sur WhatsApp. Nous serons heureux de vous aider à franchir votre prochaine étape.</p><div class="sig"><b>Saidou Mohamed Kanté</b><span>Directeur Général, Tenoh Concepts</span></div></div></div></section>'+
- '<section class="sec" style="padding-top:0"><div class="wrap gal"><div class="ph"><img src="'+IMG.S1+'" alt="Salle de formation de Tenoh Concepts"><span class="cap">La salle de formation</span></div><div class="ph"><img src="'+IMG.S2+'" alt="Travaux pratiques au centre"><span class="cap">Travaux pratiques</span></div></div></section>'+
+ (function(){var SL=salles();if(!SL.length)SL=[{url:IMG.S1,titre:"La salle de formation"},{url:IMG.S2,titre:"Travaux pratiques"}];return '<section class="sec" style="padding-top:0"><div class="wrap"><div class="eyebrow">Nos salles de formation</div><div class="sal">'+SL.map(function(m){return '<div class="ph"><img src="'+E(m.url)+'" alt="'+E(m.titre||"Salle de formation")+'" loading="lazy">'+(m.titre?'<span class="cap">'+E(m.titre)+'</span>':'')+'</div>'}).join("")+'</div></div></section>'})()+
  '<section class="band"><div class="wrap"><div class="eyebrow">Nos atouts</div><h2 class="t">Ce qui nous distingue.</h2><div class="g4" style="margin-top:30px">'+atouts()+'</div></div></section>'+
  '<section class="sec"><div class="wrap legal"><div class="card"><h3>Notre mission</h3><p>Permettre à chaque jeune, étudiant ou professionnel de maîtriser les outils essentiels du numérique, de valoriser ses compétences et de développer son potentiel grâce à des services accessibles et adaptés.</p></div>'+
  '<div class="card"><h3>Informations légales</h3><table><tr><td>Raison sociale</td><td>Tenoh Concepts (T.C)</td></tr><tr><td>RCCM</td><td>GN.TCC.2025.A.06672</td></tr><tr><td>NIF</td><td>683835219</td></tr><tr><td>Siège</td><td>Sanoyah textile, Corniche Général Baldé</td></tr></table></div></div></section>'+ctaBand();
@@ -201,13 +213,13 @@ function devisForm(i){
 function thanks(t,wtxt){modal('<h3>Merci, c’est envoyé</h3><p style="margin-top:8px">'+E(t)+'</p><div class="bt"><a class="btn p" target="_blank" rel="noopener" href="'+wa(wtxt)+'">'+ic("chat",18)+'Continuer sur WhatsApp</a><button class="btn o" data-act="close">Fermer</button></div>')}
 
 /* ---------- administration ---------- */
-var ATABS=[["vue","Vue d'ensemble","dash"],["formations","Formations","cap"],["produits","Produits","bag"],["demandes","Demandes d'inscription","inbox"],["messages","Messages","mail"],["annonces","Annonces","mega"],["parametres","Paramètres","gear"]];
+var ATABS=[["vue","Vue d'ensemble","dash"],["formations","Formations","cap"],["produits","Produits","bag"],["demandes","Demandes d'inscription","inbox"],["messages","Messages","mail"],["annonces","Annonces","mega"],["medias","Photos et vidéos","monitor"],["parametres","Paramètres","gear"]];
 var loginMsg="";
 function pgLogin(){var m=loginMsg;loginMsg="";return '<div class="login"><div class="md"><div class="logo" style="margin-bottom:18px"><img src="'+IMG.LOGO+'" alt="Tenoh Concepts" style="height:48px"></div><h3>Espace administrateur</h3><p style="color:var(--muted)">Réservé à l’équipe Tenoh Concepts.</p>'+(m?'<p class="note" role="alert" style="margin-top:12px">'+E(m)+'</p>':'')+'<form data-form="login">'+field("E-mail","l-mail","",{type:"email",req:1})+'<label class="f" for="l-pw">Mot de passe</label><input class="in" id="l-pw" name="l-pw" type="password" required autocomplete="current-password"><div class="bt"><button class="btn s" type="submit">'+ic("lock",18)+'Se connecter</button><a class="btn o" href="#accueil">Retour au site</a></div></form></div></div>'}
 function pgAdmin(tab){
  var nD=S.demandes.filter(function(d){return d.statut==="Nouvelle"}).length,nM=S.messages.filter(function(m){return !m.traite}).length;
  var badge={formations:S.formations.length,produits:S.produits.length,demandes:S.demandes.length,messages:nM};
- var body=({vue:aVue,formations:aForm,produits:aProd,demandes:aDem,messages:aMsg,annonces:aAnn,parametres:aPar}[tab]||aVue)();
+ var body=({vue:aVue,formations:aForm,produits:aProd,demandes:aDem,messages:aMsg,annonces:aAnn,medias:aMed,parametres:aPar}[tab]||aVue)();
  return '<div class="adm"><aside class="sb"><div class="lg"><img src="'+IMG.LOGO+'" alt="Tenoh Concepts"></div><small>Gestion</small>'+
  ATABS.map(function(t){return '<a href="#'+(t[0]==="vue"?"admin":"admin-"+t[0])+'"'+(t[0]===tab?' class="on"':'')+'>'+ic(t[2],19)+t[1]+(badge[t[0]]!=null?'<em>'+badge[t[0]]+'</em>':'')+'</a>'}).join("")+
  '<a href="#accueil">'+ic("globe",19)+'Voir le site</a><div class="me"><div class="av">SK</div><div>Saidou Mohamed Kanté<small>Directeur Général</small></div></div><a href="#admin" data-act="logout">'+ic("logout",19)+'Se déconnecter</a></aside><div class="am">'+body+'</div></div>';
@@ -226,12 +238,12 @@ function aVue(){
  '<div class="cols"><div><div class="pn"><h3>Demandes d’inscription, 6 derniers mois</h3><div class="chart">'+bk.map(function(b,i){var cur=i===bk.length-1;return '<div class="b"><i class="'+(cur?"hl":"")+'" style="height:'+(Math.round(b.n/mx*150)+4)+'px">'+(cur?"<u>"+b.n+"</u>":"")+'</i><span>'+M[b.m]+'</span></div>'}).join("")+'</div></div>'+
  '<div class="pn"><h3>Dernières demandes</h3><div class="tw"><table class="t"><tr><th>Nom</th><th>Formation</th><th>Date</th><th>Statut</th></tr>'+(last.length?last.map(function(d){return '<tr><td><b>'+E(d.nom)+'</b></td><td>'+E(d.formation)+'</td><td>'+fdate(d.created_at)+'</td><td><span class="st '+(d.statut==="Inscrite"?"ok":(d.statut==="Nouvelle"?"no":""))+'">'+E(d.statut)+'</span></td></tr>'}).join(""):'<tr><td colspan="4" style="color:var(--muted)">Aucune demande pour le moment.</td></tr>')+'</table></div></div></div>'+
  '<div><div class="pn"><h3>Formations par domaine</h3>'+DOMS.map(function(d){var n=S.formations.filter(function(f){return f.visible&&f.domaine===d}).length;return '<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>'+E(d)+'</span><b>'+n+'</b></div><div style="height:8px;background:var(--tint);border-radius:99px"><div style="height:8px;border-radius:99px;background:var(--btn);width:'+Math.min(100,n*25)+'%"></div></div></div>'}).join("")+'</div>'+
- '<div class="pn"><h3>Raccourcis</h3><div style="display:flex;flex-direction:column;gap:10px"><a class="btn s sm" href="#admin-formations">Modifier une formation</a><a class="btn o sm" href="#admin-produits">Ajouter un produit</a><a class="btn o sm" href="#admin-annonces">Publier une annonce</a></div></div></div></div>';
+ '<div class="pn"><h3>Raccourcis</h3><div style="display:flex;flex-direction:column;gap:10px"><a class="btn s sm" href="#admin-formations">Modifier une formation</a><a class="btn o sm" href="#admin-produits">Ajouter un produit</a><a class="btn o sm" href="#admin-annonces">Publier une annonce</a><a class="btn o sm" href="#admin-medias">Photos des salles et publicités</a></div></div></div></div>';
 }
 function tog(on,act,id){return '<button class="sw'+(on?' on':'')+'" role="switch" aria-checked="'+(on?'true':'false')+'" aria-label="Visible sur le site" data-act="'+act+'" data-id="'+id+'"></button>'}
 function aForm(){
  return '<div class="tb"><div><h1>Formations</h1><p class="sub" style="margin:0">Ce que vous modifiez ici apparaît tout de suite sur le site.</p></div><button class="btn p" data-act="fadd">'+ic("plus",18)+'Ajouter une formation</button></div>'+
- '<div class="pn"><div class="tw"><table class="t"><tr><th>Intitulé</th><th>Domaine</th><th>Durée</th><th>Tarif</th><th>Visible</th><th></th></tr>'+S.formations.map(function(f){return '<tr><td><b>'+E(f.titre)+'</b></td><td>'+E(f.domaine)+'</td><td>'+E(f.duree)+'</td><td>'+E(f.prix)+'</td><td>'+tog(f.visible,"ftog",f.id)+'</td><td style="white-space:nowrap"><button class="ib" data-act="fedit" data-id="'+f.id+'" aria-label="Modifier">'+ic("edit",16)+'</button> <button class="ib dg2" data-act="fdel" data-id="'+f.id+'" aria-label="Supprimer">'+ic("trash",16)+'</button></td></tr>'}).join("")+'</table></div></div>';
+ '<div class="pn"><div class="tw"><table class="t"><tr><th>Intitulé</th><th>Domaine</th><th>Durée</th><th>Tarif</th><th>Visible</th><th></th></tr>'+S.formations.map(function(f){return '<tr><td><div class="tbn">'+(OKU(f.image_url)?'<img src="'+E(f.image_url)+'" alt="">':'')+'<b>'+E(f.titre)+'</b></div></td><td>'+E(f.domaine)+'</td><td>'+E(f.duree)+'</td><td>'+E(f.prix)+'</td><td>'+tog(f.visible,"ftog",f.id)+'</td><td style="white-space:nowrap"><button class="ib" data-act="fedit" data-id="'+f.id+'" aria-label="Modifier">'+ic("edit",16)+'</button> <button class="ib dg2" data-act="fdel" data-id="'+f.id+'" aria-label="Supprimer">'+ic("trash",16)+'</button></td></tr>'}).join("")+'</table></div></div>';
 }
 function fFormModal(id){
  var f=S.formations.filter(function(x){return x.id===id})[0]||{titre:"",domaine:DOMS[0],prix:"À définir",duree:"",horaires:"À définir",debut:"À définir",certificat:true,pub:"",objectifs:"",programme:"",conditions:"",visible:true};
@@ -239,6 +251,7 @@ function fFormModal(id){
  '<div class="fr"><div>'+field("Tarif (GNF)","f-prix",f.prix)+'</div><div>'+field("Durée","f-duree",f.duree,{req:1})+'</div></div><div class="fr"><div>'+field("Horaires et jours","f-horaires",f.horaires)+'</div><div>'+field("Date de début","f-debut",f.debut)+'</div></div>'+
  sel("Attestation","f-cert",["Oui","Non"],f.certificat?"Oui":"Non")+field("Public visé","f-pub",f.pub)+'<label class="f" for="f-obj">Objectifs</label><textarea class="in" id="f-obj" name="f-obj">'+E(f.objectifs)+'</textarea>'+
  '<label class="f" for="f-prog">Programme (séparer les modules par un point-virgule)</label><textarea class="in" id="f-prog" name="f-prog">'+E(f.programme)+'</textarea>'+field("Conditions d'inscription","f-cond",f.conditions)+
+ '<label class="f" for="f-img">'+(f.image_url?"Changer l’image de la formation":"Image de la formation (affiche, photo)")+'</label><input class="in" type="file" id="f-img" name="f-img" accept="image/*">'+(f.image_url?'<img class="thumb" src="'+E(f.image_url)+'" alt="Image actuelle"><label class="chk" style="margin-top:10px"><input type="checkbox" name="f-rm" id="f-rm">Retirer l’image actuelle</label>':'')+
  '<div class="bt"><button class="btn p" type="submit">Enregistrer</button><button class="btn o" type="button" data-act="close">Annuler</button></div></form>');
 }
 function aProd(){
@@ -259,6 +272,31 @@ function aFormModal(id){
  '<label class="f" for="ae-texte">Texte</label><textarea class="in" id="ae-texte" name="ae-texte" required>'+E(a.texte)+'</textarea><p class="hint">Pour un lien, collez simplement l’adresse (https://… ou www.…) : elle deviendra cliquable.</p>'+
  '<label class="f" for="ae-img">'+(a.image_url?"Changer l’image":"Ajouter une image")+'</label><input class="in" type="file" id="ae-img" name="ae-img" accept="image/*">'+(a.image_url?'<img class="thumb" src="'+E(a.image_url)+'" alt="Image actuelle"><label class="chk" style="margin-top:10px"><input type="checkbox" name="ae-rm" id="ae-rm">Retirer l’image actuelle</label>':'')+
  '<div class="bt"><button class="btn p" type="submit">Enregistrer</button><button class="btn o" type="button" data-act="close">Annuler</button></div></form>');
+}
+function mRow(m){var prev=OKU(m.url)?(m.type==="video"?(ytId(m.url)?'<img class="thumb" src="https://i.ytimg.com/vi/'+ytId(m.url)+'/mqdefault.jpg" alt="">':'<span class="st">Vidéo</span>'):'<img class="thumb" src="'+E(m.url)+'" alt="">'):'<span class="st no">Pas encore d’image</span>';
+ return '<div class="msg"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><b>'+E(m.titre||(m.emplacement==="salle"?"Salle":"Publicité"))+(m.type==="video"?' <span class="st">Vidéo</span>':'')+'</b><span style="white-space:nowrap">'+tog(m.visible,"mtog",m.id)+' <button class="ib" data-act="medit" data-id="'+m.id+'" aria-label="Modifier">'+ic("edit",16)+'</button> <button class="ib dg2" data-act="mdel" data-id="'+m.id+'" aria-label="Supprimer">'+ic("trash",16)+'</button></span></div>'+prev+'</div>'}
+function aMed(){
+ var sl=S.medias.filter(function(m){return m.emplacement==="salle"}).sort(function(a,b){return a.ordre-b.ordre||a.id-b.id}),pb=S.medias.filter(function(m){return m.emplacement==="pub"}).sort(function(a,b){return a.ordre-b.ordre||b.id-a.id});
+ return '<h1>Photos et vidéos</h1><p class="sub">Changez à tout moment les photos des salles et vos publicités.</p>'+
+ '<div class="pn"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h3 style="margin:0">Salles de formation</h3><button class="btn p sm" data-act="madd" data-e="salle">'+ic("plus",16)+'Ajouter une salle</button></div><p class="hint">Affichées sur la page À propos. La première sert aussi d’image principale sur l’accueil.</p>'+(sl.length?sl.map(mRow).join(""):'<p style="color:var(--muted)">Aucune salle.</p>')+'</div>'+
+ '<div class="pn"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h3 style="margin:0">Publicités (images et vidéos)</h3><button class="btn p sm" data-act="madd" data-e="pub">'+ic("plus",16)+'Ajouter une publicité</button></div><p class="hint">Affichées sur l’accueil, dans « À la une ».</p>'+(pb.length?pb.map(mRow).join(""):'<p style="color:var(--muted)">Aucune publicité pour le moment.</p>')+'</div>';
+}
+function mFormModal(id,emp){
+ var m=S.medias.filter(function(x){return x.id===id})[0]||{emplacement:emp,titre:emp==="salle"?"Salle "+(S.medias.filter(function(x){return x.emplacement==="salle"}).length+1):"",type:"image",url:"",ordre:0};
+ var isS=m.emplacement==="salle",yt=m.type==="video"&&!isVidFile(m.url)?m.url:"";
+ modal('<h3>'+(id?"Modifier":"Ajouter")+(isS?" une salle":" une publicité")+'</h3><form data-form="msave" data-id="'+(id||"")+'" data-e="'+m.emplacement+'">'+field(isS?"Nom de la salle":"Titre ou légende (facultatif)","m-titre",m.titre,{req:isS?1:0})+
+ '<label class="f" for="m-file">'+(isS?(OKU(m.url)?"Changer la photo":"Photo de la salle"):(id?"Remplacer par une image ou une vidéo":"Image ou vidéo"))+'</label><input class="in" type="file" id="m-file" name="m-file" accept="'+(isS?'image/*':'image/*,video/*')+'">'+
+ (isS?'':'<p class="hint">Vidéo : 50 Mo au maximum (environ 1 à 2 minutes). Pour une vidéo plus longue, mettez-la sur YouTube et collez le lien ci-dessous.</p>'+field("Ou lien d’une vidéo YouTube","m-link",yt))+
+ (OKU(m.url)?(m.type==="video"?'<p class="hint">Vidéo actuelle : <a class="lk" target="_blank" rel="noopener" href="'+E(m.url)+'">ouvrir</a></p>':'<img class="thumb" src="'+E(m.url)+'" alt="Image actuelle">'):'')+
+ field("Ordre d’affichage (1 = en premier)","m-ordre",m.ordre||"",{type:"number"})+
+ '<div class="bt"><button class="btn p" type="submit">Enregistrer</button><button class="btn o" type="button" data-act="close">Annuler</button></div></form>');
+}
+async function uploadVideo(file){
+ if(file.size>50*1024*1024)throw new Error("Vidéo trop lourde ("+Math.round(file.size/1048576)+" Mo). Maximum 50 Mo, ou utilisez un lien YouTube.");
+ var ext=((file.name.split(".").pop()||"mp4").toLowerCase().replace(/[^a-z0-9]/g,""))||"mp4",path="videos/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+ext;
+ var r=await sb.storage.from("photos").upload(path,file,{contentType:file.type||"video/mp4",cacheControl:"31536000"});
+ if(r.error)throw r.error;
+ return sb.storage.from("photos").getPublicUrl(path).data.publicUrl;
 }
 function aDem(){
  return '<h1>Demandes d’inscription</h1><p class="sub">Appelez ou écrivez à la personne, puis changez le statut.</p><div class="pn"><div class="tw"><table class="t"><tr><th>Nom</th><th>Téléphone</th><th>Formation</th><th>Date</th><th>Statut</th></tr>'+(S.demandes.length?S.demandes.map(function(d){return '<tr><td><b>'+E(d.nom)+'</b>'+(d.message?'<br><span style="color:var(--muted);font-size:13px">'+E(d.message)+'</span>':'')+'</td><td style="white-space:nowrap">'+E(d.tel)+' <a class="ib" target="_blank" rel="noopener" href="'+waTo(d.tel,"Bonjour "+d.nom+", ici Tenoh Concepts, à propos de votre demande : "+(d.formation||""))+'" aria-label="Écrire sur WhatsApp">'+ic("chat",16)+'</a></td><td>'+E(d.formation)+'</td><td>'+fdate(d.created_at)+'</td><td><select class="sel" data-act="dstat" data-id="'+d.id+'" aria-label="Statut">'+STAT.map(function(s){return '<option'+(s===d.statut?' selected':'')+'>'+s+'</option>'}).join("")+'</select></td></tr>'}).join(""):'<tr><td colspan="5" style="color:var(--muted)">Aucune demande pour le moment.</td></tr>')+'</table></div></div>';
@@ -287,17 +325,20 @@ async function loadPublic(){
   sb.from("formations").select("*").eq("visible",true).order("id"),
   sb.from("produits").select("*").eq("visible",true).order("id"),
   sb.from("annonces").select("*").eq("visible",true).order("id",{ascending:false}),
-  sb.from("settings").select("*").eq("id",1).maybeSingle()]);
+  sb.from("settings").select("*").eq("id",1).maybeSingle(),
+  sb.from("medias").select("*").eq("visible",true).order("id")]);
  if(r[0].error||r[1].error)return false;
  S.formations=r[0].data||[];S.produits=r[1].data||[];S.annonces=r[2].data||[];
  if(r[3].data)S.settings=r[3].data;
+ S.medias=(r[4]&&r[4].data)||[];
  return true;
 }
 async function loadAdmin(){
  var q=function(t,asc){return sb.from(t).select("*").order("id",{ascending:asc})};
- var r=await Promise.all([q("formations",true),q("produits",true),q("annonces",false),q("demandes",false),q("messages",false),sb.from("settings").select("*").eq("id",1).maybeSingle()]);
+ var r=await Promise.all([q("formations",true),q("produits",true),q("annonces",false),q("demandes",false),q("messages",false),sb.from("settings").select("*").eq("id",1).maybeSingle(),q("medias",true)]);
  S.formations=r[0].data||[];S.produits=r[1].data||[];S.annonces=r[2].data||[];S.demandes=r[3].data||[];S.messages=r[4].data||[];
  if(r[5].data)S.settings=r[5].data;
+ S.medias=(r[6]&&r[6].data)||[];
 }
 
 /* ---------- photos ---------- */
@@ -370,6 +411,11 @@ document.addEventListener("click",async function(e){
  if(a==="mtog"){var m=find(S.messages,id);if(await run(sb.from("messages").update({traite:!m.traite}).eq("id",id)))render();return}
  if(a==="atog"){var an=find(S.annonces,id);if(await run(sb.from("annonces").update({visible:!an.visible}).eq("id",id)))render();return}
  if(a==="aedit"){aFormModal(id);return}
+ if(a==="madd"){mFormModal(0,t.getAttribute("data-e"));return}
+ if(a==="medit"){mFormModal(id);return}
+ if(a==="mtog"){var mm=find(S.medias,id);if(await run(sb.from("medias").update({visible:!mm.visible}).eq("id",id)))render();return}
+ if(a==="mdel"){var m2=find(S.medias,id);modal('<h3>Supprimer cet élément ?</h3><p style="margin-top:8px">« '+E(m2?(m2.titre||"Publicité"):"")+' » sera retiré du site.</p><div class="bt"><button class="btn p" data-act="mdel2" data-id="'+id+'">Supprimer</button><button class="btn o" data-act="close">Annuler</button></div>');return}
+ if(a==="mdel2"){if(await run(sb.from("medias").delete().eq("id",id))){closeModal();render()}return}
  if(a==="adel"){if(await run(sb.from("annonces").delete().eq("id",id)))render();return}
 });
 document.addEventListener("change",async function(e){
@@ -411,6 +457,9 @@ document.addEventListener("submit",async function(e){
    e.target.reset();thanks("Votre message est envoyé. Nous vous répondons rapidement.","Bonjour, je viens d’envoyer un message depuis le site.");return}
   if(f==="fsave"){
    var id=parseInt(e.target.getAttribute("data-id"),10),o={titre:g("f-titre"),domaine:g("f-domaine"),prix:g("f-prix")||"À définir",duree:g("f-duree"),horaires:g("f-horaires")||"À définir",debut:g("f-debut")||"À définir",certificat:g("f-cert")==="Oui",pub:g("f-pub"),objectifs:g("f-obj"),programme:g("f-prog"),conditions:g("f-cond")};
+   var ff=e.target.elements["f-img"]&&e.target.elements["f-img"].files[0];
+   if(ff){if(btn)btn.textContent="Envoi de l’image…";o.image_url=await uploadPhoto(ff,"formations")}
+   else if(e.target.elements["f-rm"]&&e.target.elements["f-rm"].checked)o.image_url=null;
    var ok=await run(id?sb.from("formations").update(o).eq("id",id):sb.from("formations").insert(o));
    if(ok){closeModal();render()}return}
   if(f==="psave"){
@@ -420,6 +469,12 @@ document.addEventListener("submit",async function(e){
    else if(e.target.elements["pr-rm"]&&e.target.elements["pr-rm"].checked)po.photo_url=null;
    var ok3=await run(pid?sb.from("produits").update(po).eq("id",pid):sb.from("produits").insert(po));
    if(ok3){closeModal();render()}return}
+  if(f==="msave"){var mid=parseInt(e.target.getAttribute("data-id"),10),mo={emplacement:e.target.getAttribute("data-e"),titre:g("m-titre"),ordre:parseInt(g("m-ordre"),10)||0},mf=e.target.elements["m-file"]&&e.target.elements["m-file"].files[0],lk=g("m-link");
+   if(mf&&/^video\//.test(mf.type)){if(btn)btn.textContent="Envoi de la vidéo… patientez";mo.url=await uploadVideo(mf);mo.type="video"}
+   else if(mf){if(btn)btn.textContent="Envoi de l’image…";mo.url=await uploadPhoto(mf,mo.emplacement==="salle"?"salles":"pubs");mo.type="image"}
+   else if(lk){if(!OKU(lk)){toast("Le lien doit commencer par https://");if(btn)btn.innerHTML=txt;return}mo.url=lk;mo.type="video"}
+   else if(!mid&&mo.emplacement==="pub"){toast("Ajoutez une image, une vidéo ou un lien YouTube.");if(btn)btn.innerHTML=txt;return}
+   if(await run(mid?sb.from("medias").update(mo).eq("id",mid):sb.from("medias").insert(mo))){closeModal();render()}return}
   if(f==="asave"){var aid=parseInt(e.target.getAttribute("data-id"),10),eo={titre:g("ae-titre"),texte:g("ae-texte")},ef=e.target.elements["ae-img"]&&e.target.elements["ae-img"].files[0];
    if(ef){if(btn)btn.textContent="Envoi de l’image…";eo.image_url=await uploadPhoto(ef,"annonces")}
    else if(e.target.elements["ae-rm"]&&e.target.elements["ae-rm"].checked)eo.image_url=null;
